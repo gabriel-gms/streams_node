@@ -5,7 +5,18 @@
 // Eles evitam que o computador precise carregar arquivos ou 
 // listas gigantescas inteiras na memória de uma só vez.
 
-import { Readable, Writable } from "node:stream";
+// Readable -> lê o arquivo
+// Writable -> escreve o arquivo
+// Transform -> transforma o arquivo
+import { Readable, Writable, Transform } from "node:stream";
+
+// classe inverte o sinal do número
+class InverseNumberStream extends Transform {
+    _transform(chunk, encoding, callback){
+        const transformed = Number(chunk.toString()) * -1
+        callback(null, Buffer.from(String(transformed)))
+    }
+}
 
 // classe conta de um a cem
 class OneToHundredStream extends Readable {
@@ -25,11 +36,16 @@ class OneToHundredStream extends Readable {
     }
 }
 
+// classe pega o valor da classe anterior e multiplica por 10
 class MultiplayByTenStream extends Writable{
+    // chunk -> pedaço do arquivo que chega em Buffer
+    // encoding -> codificação do arquivo
+    // callback -> função que é chamada quando o arquivo é escrito
     _write(chunk, encoding, callback){
         console.log(Number(chunk.toString()) * 10)
         callback()
     }
 }
 
-new OneToHundredStream().pipe(new MultiplayByTenStream())
+// pipe -> conecta a stream de entrada com a stream de saída
+new OneToHundredStream().pipe(new InverseNumberStream()).pipe(new MultiplayByTenStream())
